@@ -1,0 +1,31 @@
+# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+bundle:
+  name: "ecommerce_ingestion_bundle"
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+targets:
+  # The 'dev' target, for development purposes. This target is the default.
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-337af145-4a9e.cloud.databricks.com
+  
+  # The 'staging' target, used for staging validation.
+  staging:
+    workspace:
+      host: https://dbc-337af145-4a9e.cloud.databricks.com
+
+  # The 'prod' target, used for production deployment.
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-337af145-4a9e.cloud.databricks.com
+      root_path: /Workspace/Production/.bundle/${bundle.name}
+    run_as:
+      # This runs as thanooshulk0987@gmail.com in production. We could also use a service principal here,
+      # see https://docs.databricks.com/dev-tools/bundles/permissions.html.
+      user_name: thanooshulk0987@gmail.com

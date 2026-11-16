@@ -1,0 +1,9 @@
+resources:
+  jobs:
+    ecommerce_api_ingestion:
+      name: ecommerce_api_ingestion_${bundle.target}
+
+      tasks:
+        - task_key: bronze_ingestion
+          notebook_task:
+            notebook_path: ../../notebooks/bronze/ecommerce_api_ingestion.ipynb

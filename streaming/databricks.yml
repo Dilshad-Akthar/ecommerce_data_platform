@@ -1,0 +1,23 @@
+bundle:
+  name: ecommerce_streaming_bundle
+
+include:
+  - resources/*.yml
+  - resources/*/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-337af145-4a9e.cloud.databricks.com
+
+  staging:
+    workspace:
+      host: https://dbc-337af145-4a9e.cloud.databricks.com
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-337af145-4a9e.cloud.databricks.com
+      root_path: /Workspace/Production/.bundle/${bundle.name}
