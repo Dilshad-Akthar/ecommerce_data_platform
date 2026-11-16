@@ -1,4 +1,4 @@
-# Declarative Automation Bundle configuration, more info here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
+# Declarative Automation Bundle configuration, more info is here: https://docs.databricks.com/en/dev-tools/bundles/settings.html
 bundle:
   name: "ecommerce_ingestion_bundle"
 
