@@ -1,0 +1,8 @@
+resources:
+  volumes:
+    ecommerce_checkpoints:
+      name: ecommerce_checkpoints
+      catalog_name: ecommerce
+      schema_name: default
+      volume_type: MANAGED
+      comment: "Auto Loader checkpoints, kept separate from the source landing volume"

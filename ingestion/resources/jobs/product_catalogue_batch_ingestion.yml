@@ -1,0 +1,14 @@
+resources:
+  jobs:
+    product_catalogue_batch_ingestion:
+      name: product_catalogue_batch_ingestion_${bundle.target}
+
+      tasks:
+        - task_key: bronze_product_catalogue
+          notebook_task:
+            notebook_path: ../../notebooks/bronze/product_catalogue_batch_ingestion.py
+            base_parameters:
+              source_path: /Volumes/${var.catalog}/default/ecommerce_source/raw/product_catalogue/
+              checkpoint_path: /Volumes/${var.catalog}/default/ecommerce_checkpoints/bronze/product_catalogue/
+              target_table: ${var.catalog}.bronze.product_catalogue_raw
+              batch_id: "{{job.run_id}}"

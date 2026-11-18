@@ -1,0 +1,9 @@
+
+resources:
+  volumes:
+    ecommerce_source:
+      name: ecommerce_source
+      catalog_name: ecommerce
+      schema_name: default
+      volume_type: MANAGED
+      comment: "Source landing volume for e-commerce product catalogue ingestion"

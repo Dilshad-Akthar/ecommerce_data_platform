@@ -5,6 +5,11 @@ bundle:
 include:
   - resources/*.yml
   - resources/*/*.yml
+  
+variables:
+  catalog:
+    description: Unity Catalog catalog for this environment
+    default: ecommerce
 
 targets:
   # The 'dev' target, for development purposes. This target is the default.

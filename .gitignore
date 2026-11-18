@@ -1,1 +1,8 @@
 .databricks/
+.venv/
+.venv-dbx
+**/.venv-dbx/
+__pycache__/
+*.pyc
+.DS_Store
+.env
