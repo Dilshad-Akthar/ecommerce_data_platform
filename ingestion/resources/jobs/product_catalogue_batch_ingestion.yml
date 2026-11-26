@@ -1,3 +1,4 @@
+
 resources:
   jobs:
     product_catalogue_batch_ingestion:
@@ -12,3 +13,21 @@ resources:
               checkpoint_path: /Volumes/${var.catalog}/default/ecommerce_checkpoints/bronze/product_catalogue/
               target_table: ${var.catalog}.bronze.product_catalogue_raw
               batch_id: "{{job.run_id}}"
+
+        - task_key: silver_product_catalogue
+          depends_on:
+            - task_key: bronze_product_catalogue
+          notebook_task:
+            notebook_path: ../../notebooks/silver/product_catalogue_silver.py
+            base_parameters:
+              source_table: ${var.catalog}.bronze.product_catalogue_raw
+              target_table: ${var.catalog}.silver.product_catalogue
+
+        - task_key: gold_product_catalogue
+          depends_on:
+            - task_key: silver_product_catalogue
+          notebook_task:
+            notebook_path: ../../notebooks/gold/product_catalogue_gold.py
+            base_parameters:
+              source_table: ${var.catalog}.silver.product_catalogue
+              target_table: ${var.catalog}.gold.product_catalogue
