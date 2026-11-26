@@ -22,6 +22,7 @@ resources:
             base_parameters:
               source_table: ${var.catalog}.bronze.product_catalogue_raw
               target_table: ${var.catalog}.silver.product_catalogue
+              batch_id: "{{job.run_id}}"
 
         - task_key: gold_product_catalogue
           depends_on:
@@ -31,3 +32,4 @@ resources:
             base_parameters:
               source_table: ${var.catalog}.silver.product_catalogue
               target_table: ${var.catalog}.gold.product_catalogue
+              batch_id: "{{job.run_id}}"
