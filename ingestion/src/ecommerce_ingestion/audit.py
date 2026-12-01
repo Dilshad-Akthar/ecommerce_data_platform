@@ -1,3 +1,5 @@
+
+from delta.tables import DeltaTable
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import (
     StructType, StructField, StringType, LongType
@@ -15,7 +17,7 @@ def write_batch_audit(
     invalid_count: int,
     processed_count: int,
 ) -> None:
-    """Append batch-level pipeline metrics to Unity Catalog."""
+    """Idempotently upsert batch-level pipeline metrics."""
 
     catalog = target_table.split(".")[0]
     audit_table = f"{catalog}.audit.pipeline_batch_audit"
@@ -34,21 +36,29 @@ def write_batch_audit(
     ])
 
     data = [(
-        batch_id,
-        layer,
-        source_table,
-        target_table,
-        input_count,
-        valid_count,
-        invalid_count,
-        processed_count,
+        batch_id, layer, source_table, target_table,
+        input_count, valid_count, invalid_count, processed_count,
     )]
 
-    (
+    audit_df = (
         spark.createDataFrame(data, schema)
         .withColumn("recorded_at", F.current_timestamp())
-        .write
-        .format("delta")
-        .mode("append")
-        .saveAsTable(audit_table)
     )
+
+    if not spark.catalog.tableExists(audit_table):
+        audit_df.write.format("delta").mode("overwrite").saveAsTable(audit_table)
+    else:
+        (
+            DeltaTable.forName(spark, audit_table)
+            .alias("target")
+            .merge(
+                audit_df.alias("source"),
+                """
+                target.batch_id = source.batch_id
+                AND target.layer = source.layer
+                """,
+            )
+            .whenMatchedUpdateAll()
+            .whenNotMatchedInsertAll()
+            .execute()
+        )
