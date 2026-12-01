@@ -1,10 +1,9 @@
-
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
 
 def validate_product_catalogue(df: DataFrame) -> DataFrame:
-    """Identify product catalogue records that fail Silver quality rules."""
+    """Validate records and capture explicit rejection reasons."""
 
     required_columns = [
         "product_id",
@@ -14,32 +13,44 @@ def validate_product_catalogue(df: DataFrame) -> DataFrame:
         "category",
     ]
 
-    missing_required_fields = F.lit(False)
+    reasons = []
 
     for column in required_columns:
-        missing_required_fields = (
-            missing_required_fields
-            | F.col(column).isNull()
+        missing = (
+            F.col(column).isNull()
             | (F.trim(F.col(column).cast("string")) == "")
         )
-
-    invalid_price = (
-        F.col("final_price").isNull()
-        | (F.col("final_price") < 0)
-    )
-
-    invalid_rating = (
-        F.col("rating").isNotNull()
-        & (
-            (F.col("rating") < 0)
-            | (F.col("rating") > 5)
+        reasons.append(
+            F.when(missing, F.lit(f"MISSING_{column.upper()}"))
         )
+
+    reasons.extend([
+        F.when(
+            F.col("final_price").isNull(),
+            F.lit("INVALID_FINAL_PRICE"),
+        ),
+        F.when(
+            F.col("final_price") < 0,
+            F.lit("NEGATIVE_FINAL_PRICE"),
+        ),
+        F.when(
+            F.col("rating").isNotNull()
+            & ((F.col("rating") < 0) | (F.col("rating") > 5)),
+            F.lit("INVALID_RATING"),
+        ),
+    ])
+
+    reason_array = F.filter(
+        F.array(*reasons),
+        lambda x: x.isNotNull(),
     )
 
-    return df.withColumn(
-        "quality_status",
-        F.when(
-            missing_required_fields | invalid_price | invalid_rating,
-            "INVALID",
-        ).otherwise("VALID"),
+    return (
+        df
+        .withColumn("quality_reason", F.concat_ws(", ", reason_array))
+        .withColumn(
+            "quality_status",
+            F.when(F.size(reason_array) > 0, "INVALID")
+             .otherwise("VALID"),
+        )
     )
