@@ -2,6 +2,7 @@
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructField, StructType
+from ecommerce_ingestion.audit import write_batch_audit
 
 # Schema contract: the 24 source columns, all strings (Bronze stays raw).
 EXPECTED_COLUMNS = [
@@ -50,3 +51,14 @@ def ingest_product_catalogue(
         .toTable(target_table)
     )
     query.awaitTermination()
+    bronze_count = (
+        spark.read.table(target_table)
+        .filter(F.col("_batch_id") == batch_id)
+        .count()
+    )
+
+    write_batch_audit(
+        spark, batch_id, "BRONZE",
+        source_path, target_table,
+        bronze_count, None, None, bronze_count,
+    )
